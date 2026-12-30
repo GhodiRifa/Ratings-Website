@@ -30,7 +30,7 @@
     }
     body::before {
       content: '';
-      position: fixed; inset: 0;
+      position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
       pointer-events: none; z-index: 0; opacity: .4;
     }
@@ -56,13 +56,37 @@
       0%   { background-position: -200% center; }
       100% { background-position: 200% center; }
     }
-    /* 3 menu dibagi rata: masing-masing satu kolom sama lebar, teks di tengah kolom */
-    .nav-links { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
-    .nav-link { display: block; padding: 4px 0; font-size: .82rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--gray-400); text-decoration: none; white-space: nowrap; transition: color .25s; }
-    .nav-link:hover { color: var(--white); }
+    /* bar kemajuan scroll bergaya Pac-Man (--p = 0 sampai 1, diisi oleh JavaScript) */
+    .nav-progress { --p: 0; position: relative; width: 100%; height: 24px; }
+    .pb-track { position: absolute; left: 0; right: 0; top: 50%; height: 8px; transform: translateY(-50%); border-radius: 99px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.05); }
+    .pb-dots {
+      position: absolute; left: 11px; right: 11px; top: 50%; height: 4px; transform: translateY(-50%);
+      background: radial-gradient(circle, rgba(255,255,255,.55) 1.5px, transparent 2px) 0 50% / 14px 4px repeat-x;
+      clip-path: inset(0 0 0 calc(var(--p) * 100%));
+    }
+    .pb-pellet { position: absolute; right: 7px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #fff; animation: pelletBlink 1s steps(2) infinite; transition: opacity .2s; }
+    .pb-pellet.eaten { opacity: 0; animation: none; }
+    @keyframes pelletBlink { 50% { opacity: .15; } }
+    .pb-fill {
+      position: absolute; left: 0; top: 50%; height: 8px; transform: translateY(-50%); border-radius: 99px;
+      width: calc(11px + (100% - 22px) * var(--p));
+      background: linear-gradient(90deg, #e2a21b, #ffd84d);
+    }
+    .pb-pac {
+      position: absolute; top: 50%; width: 22px; height: 22px;
+      left: calc(11px + (100% - 22px) * var(--p));
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 0 6px rgba(255,216,77,.45));
+    }
+    .pb-pac svg { display: block; width: 100%; height: 100%; fill: #ffd84d; overflow: visible; }
+    .jaw { transform-origin: 12px 12px; }
+    .jaw-top { animation: chompTop .38s ease-in-out infinite; }
+    .jaw-bot { animation: chompBot .38s ease-in-out infinite; }
+    @keyframes chompTop { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(-38deg); } }
+    @keyframes chompBot { 0%, 100% { transform: rotate(3deg); }  50% { transform: rotate(38deg); } }
 
     @media (min-width: 769px) {
-      .nav-links { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 480px; }
+      .nav-progress { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 480px; }
     }
 
     /* ── HERO ── */
@@ -82,10 +106,10 @@
     .hero-ring:nth-child(2) { width: 320px; height: 320px; bottom: 40px; left: -80px; animation-direction: reverse; animation-duration: 20s; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .hero-content { max-width: 720px; text-align: center; position: relative; z-index: 1; }
-    .hero-tag { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(201,169,110,.3); padding: 6px 16px; border-radius: 99px; margin-bottom: 28px; animation: fadeUp .8s ease both; }
-    .hero-name { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 7vw, 5.5rem); font-weight: 900; line-height: 1.05; color: var(--white); margin-bottom: 20px; animation: fadeUp .8s .15s ease both; }
+    .hero-tag { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(201,169,110,.3); padding: 6px 16px; border-radius: 99px; margin-bottom: 28px; animation: fadeUp .8s ease backwards; }
+    .hero-name { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 7vw, 5.5rem); font-weight: 900; line-height: 1.05; color: var(--white); margin-bottom: 20px; animation: fadeUp .8s .15s ease backwards; }
     .hero-name span { color: var(--gray-400); }
-    .hero-status { font-size: .95rem; line-height: 1.9; color: var(--gray-400); animation: fadeUp .8s .3s ease both; }
+    .hero-status { font-size: .95rem; line-height: 1.9; color: var(--gray-400); animation: fadeUp .8s .3s ease backwards; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 
     /* ── SECTIONS ── */
@@ -104,7 +128,7 @@
       background: rgba(255,255,255,.025);
       border: 1px solid rgba(255,255,255,.07);
       border-radius: 14px;
-      padding: 28px;
+      padding: 0;
       position: relative; overflow: hidden;
       transition: border-color .3s;
     }
@@ -127,7 +151,6 @@
       border: 1px solid rgba(255,255,255,.08);
       display: flex; align-items: center; justify-content: center;
     }
-    #bands .poster { aspect-ratio: 1 / 1; }
     .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .poster .ph { width: 42px; height: 42px; opacity: .3; }
 
@@ -168,6 +191,95 @@
     .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .shot .ph { width: 48px; height: 48px; opacity: .3; }
 
+    /* Bar persentase penyelesaian */
+    .completion { margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .comp-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; font-size: .74rem; color: var(--gray-400); }
+    .comp-top strong { font-size: .78rem; font-weight: 600; color: var(--white); }
+    .comp-track { height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .comp-fill { height: 100%; width: 0; border-radius: 99px; transition: width .9s cubic-bezier(.4,0,.2,1) .15s; }
+    .item.in .comp-fill { width: var(--v); }
+    .comp-story   { background: linear-gradient(90deg, #2fbf71, #5ee08f); }
+    .comp-overall { background: linear-gradient(90deg, #e2a21b, #ffd84d); }
+
+    /* ── KARTU GAME: JENDELA BUKA-TUTUP ── */
+    .item-toggle {
+      display: flex; align-items: center; gap: 18px;
+      width: 100%; padding: 20px 24px;
+      background: transparent; border: 0; color: inherit; font: inherit; text-align: left;
+      cursor: pointer; transition: background .2s; -webkit-tap-highlight-color: transparent;
+    }
+    .item-toggle:hover, .item.open .item-toggle { background: rgba(255,255,255,.03); }
+    .item-thumb {
+      width: 52px; aspect-ratio: 2 / 3; flex-shrink: 0;
+      border-radius: 8px; overflow: hidden;
+      background: var(--gray-800); border: 1px solid rgba(255,255,255,.08);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item-thumb .ph { width: 22px; height: 22px; opacity: .3; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-size: 1.02rem; font-weight: 600; line-height: 1.35; color: var(--white); margin-bottom: 4px; overflow-wrap: anywhere; }
+    .item-sub { font-size: .82rem; line-height: 1.5; color: var(--gray-500); }
+    .item-sub svg { width: 14px; height: 14px; fill: url(#starGold); vertical-align: -2px; margin-right: 3px; }
+    .item-sub b { color: var(--gray-300); font-weight: 600; }
+    .item-arrow {
+      width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%;
+      border: 1px solid var(--gray-700); color: var(--gray-400);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .35s, border-color .25s, background .25s;
+    }
+    .item.open .item-arrow { transform: rotate(180deg); border-color: var(--gray-400); background: rgba(255,255,255,.05); }
+    .item-body {
+      display: grid; grid-template-rows: 0fr; visibility: hidden;
+      transition: grid-template-rows .45s cubic-bezier(.4,0,.2,1), visibility 0s .45s;
+    }
+    .item.open .item-body {
+      grid-template-rows: 1fr; visibility: visible;
+      transition: grid-template-rows .45s cubic-bezier(.4,0,.2,1), visibility 0s 0s;
+    }
+    .item-body-inner { min-height: 0; overflow: hidden; }
+    .item-body-pad { padding: 24px 28px 28px; border-top: 1px solid rgba(255,255,255,.06); }
+    .item[hidden], .empty-msg[hidden] { display: none; }
+
+    /* ── PENCARIAN & FILTER A–Z ── */
+    .finder { margin-bottom: 28px; }
+    .search-box {
+      display: flex; align-items: center; gap: 12px;
+      height: 52px; padding: 0 14px; border-radius: 12px;
+      background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.1);
+      transition: border-color .25s, background .25s;
+    }
+    .search-box:focus-within { border-color: rgba(201,169,110,.55); background: rgba(255,255,255,.05); }
+    .search-box > svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--gray-500); }
+    .search-box input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: 0; font-family: inherit; font-size: 1rem; color: var(--white); }
+    .search-box input::placeholder { color: var(--gray-500); }
+    .search-box input::-webkit-search-cancel-button { display: none; }
+    .search-clear {
+      width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%;
+      border: 1px solid var(--gray-700); background: transparent; color: var(--gray-400);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+    .search-clear:hover { border-color: var(--gray-400); color: var(--white); }
+    .search-clear[hidden] { display: none; }
+    .az { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    .az-btn {
+      min-width: 34px; height: 34px; padding: 0 9px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02);
+      color: var(--gray-300); font-family: inherit; font-size: .8rem; font-weight: 600; letter-spacing: .04em;
+      cursor: pointer; transition: border-color .2s, color .2s, background .2s;
+    }
+    .az-btn:hover:not(:disabled) { border-color: rgba(201,169,110,.5); color: var(--white); }
+    .az-btn.active { background: rgba(201,169,110,.15); border-color: var(--gold); color: var(--gold); }
+    .az-btn:disabled { opacity: .25; cursor: default; }
+    .result-info { margin-top: 14px; font-size: .82rem; color: var(--gray-500); }
+    .empty-msg { padding: 40px 0; text-align: center; font-size: .95rem; color: var(--gray-500); }
+    .item-toggle:focus-visible, .az-btn:focus-visible, .search-clear:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 8px; }
+    @media (prefers-reduced-motion: reduce) {
+      .item-body, .item.open .item-body, .item-arrow, .comp-fill { transition: none; }
+      .jaw, .pb-pellet { animation: none; }
+    }
+
     /* ── FOOTER ── */
     footer { text-align: center; padding: 40px 48px; border-top: 1px solid rgba(255,255,255,.06); font-size: .8rem; color: var(--gray-600); position: relative; z-index: 1; }
     footer span { color: var(--gray-500); }
@@ -177,12 +289,12 @@
     .footer-orn-dot { width: 3px; height: 3px; background: var(--gold); border-radius: 50%; opacity: .3; }
 
     /* ── DEKORASI LATAR: blob emas & partikel ── */
-    .deco-blob { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0; }
+    .deco-blob { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; }
     .deco-blob-1 { width: 380px; height: 380px; background: radial-gradient(circle, rgba(201,169,110,.055) 0%, transparent 70%); top: 10%; left: -140px; animation: blobDrift 16s ease-in-out infinite; }
     .deco-blob-2 { width: 280px; height: 280px; background: radial-gradient(circle, rgba(201,169,110,.04) 0%, transparent 70%); bottom: 20%; right: -100px; animation: blobDrift 20s ease-in-out infinite reverse; }
     .deco-blob-3 { width: 200px; height: 200px; background: radial-gradient(circle, rgba(160,160,160,.04) 0%, transparent 70%); top: 55%; left: 50%; animation: blobDrift 14s ease-in-out infinite; animation-delay: -7s; }
     @keyframes blobDrift { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-40px) scale(1.06); } }
-    .deco-particles { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+    .deco-particles { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; z-index: 2; overflow: hidden; }
     .deco-dot { position: absolute; border-radius: 50%; background: var(--gold); opacity: 0; animation: dotFloat linear infinite; }
     @keyframes dotFloat {
       0%   { opacity: 0;   transform: translateY(0)      scale(0); }
@@ -195,12 +307,13 @@
     @media (max-width: 768px) {
       nav { padding: 14px 16px; gap: 16px; }
       .nav-brand { flex-shrink: 0; }
-      .nav-link { font-size: .72rem; }
       section { padding: 64px 20px; }
       #hero { padding: 110px 20px 64px; }
     }
     @media (max-width: 560px) {
-      .item { padding: 22px 20px; }
+      .item-toggle { padding: 16px; gap: 14px; }
+      .item-thumb { width: 46px; }
+      .item-body-pad { padding: 20px 20px 22px; }
       .item-head { display: grid; grid-template-columns: auto 1fr; gap: 14px 16px; align-items: center; }
       .poster { width: 84px; }
       .item-title { font-size: 1.2rem; }
@@ -240,11 +353,18 @@
 
 <nav>
   <div class="nav-brand">RIFA.</div>
-  <ul class="nav-links">
-    <li><a class="nav-link" href="#games">Games</a></li>
-    <li><a class="nav-link" href="#films">Films</a></li>
-    <li><a class="nav-link" href="#bands">Musics</a></li>
-  </ul>
+  <div class="nav-progress" id="navProgress" role="progressbar" aria-label="Progres scroll halaman" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="pb-track"></div>
+    <div class="pb-dots"></div>
+    <div class="pb-pellet" id="pbPellet"></div>
+    <div class="pb-fill"></div>
+    <div class="pb-pac" id="pbPac">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="jaw jaw-top" d="M0 12A12 12 0 0 1 24 12Z"/>
+        <path class="jaw jaw-bot" d="M0 12A12 12 0 0 0 24 12Z"/>
+      </svg>
+    </div>
+  </div>
 </nav>
 
 <!-- ── HERO ── -->
@@ -256,7 +376,7 @@
   <div class="hero-content">
     <span class="hero-tag">Review Pribadi</span>
     <h1 class="hero-name">Rifa's <span>Ratings</span></h1>
-    <p class="hero-status">Rating jujur games, films, dan musik-musik yang pernah saya mainkan, tonton, serta dengarkan.</p>
+    <p class="hero-status">Rating jujur games yang pernah saya mainkan.</p>
   </div>
 </div>
 
@@ -271,8 +391,16 @@
   ║     "pics/nama-game.jpg". Kosongkan ("") untuk placeholder. ║
   ║  3. data-rating = nilai 0 sampai 10. Boleh desimal,         ║
   ║     contoh 8, 8.5, atau 9.5.                                ║
+  ║     data-story / data-overall = persen 0 sampai 100.        ║
   ║  4. Ganti judul, deskripsi, dan pendapat sesuai keinginan.  ║
   ╚══════════════════════════════════════════════════════════════╝
+-->
+
+<!--
+  Fitur otomatis: tiap <article class="item"> menjadi jendela buka-tutup,
+  lengkap dengan pencarian (judul, genre, style, developer) dan filter A-Z.
+  - Urutan kartu mengikuti urutan penulisan di file ini.
+  - Huruf A-Z diambil dari huruf pertama judul (termasuk "The").
 -->
 
 <!-- ── GAMES ── -->
@@ -280,6 +408,19 @@
   <div class="reveal">
     <p class="section-label">Dimainkan</p>
     <h2 class="section-title">Games</h2>
+
+    <div class="finder" id="cari">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="searchInput" placeholder="Cari game, contoh: Zelda" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cari game">
+        <button type="button" class="search-clear" id="searchClear" aria-label="Hapus pencarian" hidden>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="az" id="azBar" role="group" aria-label="Filter huruf awal judul"></div>
+      <p class="result-info" id="resultInfo" aria-live="polite"></p>
+    </div>
+
     <div class="item-list">
 
       <article class="item">
@@ -288,6 +429,8 @@
           <h3 class="item-title">CrossCode (2018)</h3>
           <div class="rating" data-rating="10"></div>
         </div>
+        <!-- Persentase penyelesaian (0-100): ubah angka data-story dan data-overall -->
+        <div class="completion" data-story="0" data-overall="0"></div>
         <dl class="meta">
           <div><dt>Genre</dt><dd>Action RPG, Puzzle-Adventure</dd></div>
           <div><dt>Style</dt><dd>Retro Pixel Art, Open World, Sci-Fi Virtual Reality</dd></div>
@@ -310,6 +453,8 @@
           <h3 class="item-title">Sea Of Stars (2023)</h3>
           <div class="rating" data-rating="10"></div>
         </div>
+        <!-- Persentase penyelesaian (0-100): ubah angka data-story dan data-overall -->
+        <div class="completion" data-story="0" data-overall="0"></div>
         <dl class="meta">
           <div><dt>Genre</dt><dd>Turn-Based RPG, Adventure & Exploration</dd></div>
           <div><dt>Style</dt><dd>Modern 2D Pixel Art, Fantasy</dd></div>
@@ -321,108 +466,13 @@
         </div>
         <!-- Screenshot: isi data-shot dengan path gambar, contoh "shots/crosscode1.jpg" -->
         <div class="shots">
-          <div class="shot" data-shot=screenshots/SeaOfStars1.jpg></div>
-          <div class="shot" data-shot=screenshots/SeaOfStars2.jpg></div>
+          <div class="shot" data-shot=""></div>
+          <div class="shot" data-shot=""></div>
         </div>
       </article>
 
     </div>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<!-- ── FILMS ── -->
-<section id="films">
-  <div class="reveal">
-    <p class="section-label">Ditonton</p>
-    <h2 class="section-title">Films</h2>
-    <div class="item-list">
-
-      <article class="item">
-        <div class="item-head">
-          <div class="poster" data-poster=""></div>
-          <h3 class="item-title">Judul Film 1</h3>
-          <div class="rating" data-rating="7"></div>
-        </div>
-        <dl class="meta">
-          <div><dt>Genre</dt><dd>Drama</dd></div>
-          <div><dt>Age</dt><dd>13+</dd></div>
-          <div><dt>Duration</dt><dd>2 jam 10 menit</dd></div>
-          <div><dt>Director</dt><dd>Nama sutradara</dd></div>
-        </dl>
-        <div class="opinion">
-          <p class="opinion-label">Pendapat saya</p>
-          <p>Tulis pendapat kamu tentang film ini di sini. Ceritakan apa yang kamu suka, apa yang kurang, dan kenapa kamu memberi nilai segini.</p>
-        </div>
-      </article>
-
-      <article class="item">
-        <div class="item-head">
-          <div class="poster" data-poster=""></div>
-          <h3 class="item-title">Judul Film 2</h3>
-          <div class="rating" data-rating="10"></div>
-        </div>
-        <dl class="meta">
-          <div><dt>Genre</dt><dd>Sci-fi</dd></div>
-          <div><dt>Age</dt><dd>17+</dd></div>
-          <div><dt>Duration</dt><dd>1 jam 55 menit</dd></div>
-          <div><dt>Director</dt><dd>Nama sutradara</dd></div>
-        </dl>
-        <div class="opinion">
-          <p class="opinion-label">Pendapat saya</p>
-          <p>Tulis pendapat kamu tentang film ini di sini.</p>
-        </div>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<!-- ── BANDS ── -->
-<section id="bands">
-  <div class="reveal">
-    <p class="section-label">Didengar</p>
-    <h2 class="section-title">Musics</h2>
-    <div class="item-list">
-
-      <article class="item">
-        <div class="item-head">
-          <div class="poster" data-poster=""></div>
-          <h3 class="item-title">Nama Band 1</h3>
-          <div class="rating" data-rating="8.5"></div>
-        </div>
-        <dl class="meta">
-          <div><dt>Band release</dt><dd>1998</dd></div>
-          <div><dt>Genre</dt><dd>Rock</dd></div>
-          <div><dt>Sub-genre</dt><dd>Alternative rock</dd></div>
-        </dl>
-        <div class="opinion">
-          <p class="opinion-label">Pendapat saya</p>
-          <p>Tulis pendapat kamu tentang band ini di sini. Ceritakan lagu favoritmu, ciri khas musiknya, dan kenapa kamu memberi nilai segini.</p>
-        </div>
-      </article>
-
-      <article class="item">
-        <div class="item-head">
-          <div class="poster" data-poster=""></div>
-          <h3 class="item-title">Nama Band 2</h3>
-          <div class="rating" data-rating="6"></div>
-        </div>
-        <dl class="meta">
-          <div><dt>Band release</dt><dd>2012</dd></div>
-          <div><dt>Genre</dt><dd>Metal</dd></div>
-          <div><dt>Sub-genre</dt><dd>Metalcore</dd></div>
-        </dl>
-        <div class="opinion">
-          <p class="opinion-label">Pendapat saya</p>
-          <p>Tulis pendapat kamu tentang band ini di sini.</p>
-        </div>
-      </article>
-
-    </div>
+    <p class="empty-msg" id="emptyMsg" hidden>Tidak ada game yang cocok.</p>
   </div>
 </section>
 
@@ -485,6 +535,221 @@
     img.src = src;
     el.appendChild(img);
   });
+
+  // ── Bar Story / Overall Completion: dibuat dari data-story dan data-overall ──
+  document.querySelectorAll('.completion').forEach(function (el) {
+    function pct(attr) {
+      var v = parseFloat(el.getAttribute(attr));
+      return isNaN(v) ? 0 : Math.max(0, Math.min(100, v));
+    }
+    var rows = [
+      ['Story Completion', pct('data-story'), 'story'],
+      ['Overall Completion', pct('data-overall'), 'overall']
+    ];
+    el.innerHTML = rows.map(function (r) {
+      var shown = Math.round(r[1]);
+      return '<div class="comp-row">' +
+        '<div class="comp-top"><span>' + r[0] + '</span><strong>' + shown + '%</strong></div>' +
+        '<div class="comp-track" aria-hidden="true">' +
+          '<div class="comp-fill comp-' + r[2] + '" style="--v:' + r[1] + '%"></div>' +
+        '</div></div>';
+    }).join('');
+  });
+
+  // ── Kartu game: jendela buka-tutup, dibuat otomatis dari isi tiap .item ──
+  function norm(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function firstLetter(t) {
+    var m = norm(t).match(/[a-z0-9]/);
+    return (m && /[a-z]/.test(m[0])) ? m[0].toUpperCase() : '#';
+  }
+  var chevron = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var items = Array.prototype.slice.call(document.querySelectorAll('#games .item'));
+
+  items.forEach(function (item, i) {
+    var title = item.querySelector('.item-title').textContent.trim();
+    var posterEl = item.querySelector('.poster');
+    var pSrc = posterEl ? (posterEl.getAttribute('data-poster') || '').trim() : '';
+    var ratingEl = item.querySelector('.rating');
+    var val = ratingEl ? parseFloat(ratingEl.getAttribute('data-rating')) : NaN;
+    var genre = '';
+    var dds = [];
+    item.querySelectorAll('.meta > div').forEach(function (d) {
+      var dt = d.querySelector('dt'), dd = d.querySelector('dd');
+      if (!dd) return;
+      dds.push(dd.textContent);
+      if (dt && /^genre$/i.test(dt.textContent.trim())) genre = dd.textContent.trim();
+    });
+
+    item.dataset.letter = firstLetter(title);
+    item.dataset.search = norm(title + ' ' + dds.join(' '));
+
+    // bungkus isi lama ke dalam badan kartu
+    var compEl = item.querySelector('.completion');
+    var body = document.createElement('div');
+    body.className = 'item-body';
+    body.id = 'game-body-' + i;
+    var inner = document.createElement('div');
+    inner.className = 'item-body-inner';
+    var pad = document.createElement('div');
+    pad.className = 'item-body-pad';
+    while (item.firstChild) pad.appendChild(item.firstChild);
+    inner.appendChild(pad);
+    body.appendChild(inner);
+
+    // header (bagian yang selalu terlihat)
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'item-toggle';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', body.id);
+
+    var thumb = document.createElement('div');
+    thumb.className = 'item-thumb';
+    if (!pSrc) {
+      thumb.innerHTML = placeholder;
+    } else {
+      var timg = new Image();
+      timg.alt = '';
+      timg.onerror = function () { thumb.innerHTML = placeholder; };
+      timg.src = pSrc;
+      thumb.appendChild(timg);
+    }
+
+    var info = document.createElement('div');
+    info.className = 'item-info';
+    var name = document.createElement('div');
+    name.className = 'item-name';
+    name.textContent = title;
+    var sub = document.createElement('div');
+    sub.className = 'item-sub';
+    if (!isNaN(val)) {
+      val = Math.max(0, Math.min(10, val));
+      var shownVal = (val % 1 === 0) ? String(val) : val.toFixed(1);
+      sub.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg><b>' + shownVal + '/10</b>';
+    }
+    if (genre) sub.appendChild(document.createTextNode((sub.firstChild ? ' \u00b7 ' : '') + genre));
+    info.appendChild(name);
+    info.appendChild(sub);
+    if (compEl) info.appendChild(compEl);
+
+    var arrow = document.createElement('div');
+    arrow.className = 'item-arrow';
+    arrow.innerHTML = chevron;
+
+    btn.appendChild(thumb);
+    btn.appendChild(info);
+    btn.appendChild(arrow);
+    item.appendChild(btn);
+    item.appendChild(body);
+
+    btn.addEventListener('click', function () {
+      var open = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  // ── Bar completion terisi dengan animasi saat kartu terlihat ──
+  if ('IntersectionObserver' in window) {
+    var itemObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); itemObs.unobserve(e.target); }
+      });
+    }, { threshold: 0.2 });
+    items.forEach(function (it) { itemObs.observe(it); });
+  } else {
+    items.forEach(function (it) { it.classList.add('in'); });
+  }
+
+  // ── Pencarian & filter A–Z ──
+  var input = document.getElementById('searchInput');
+  var clearBtn = document.getElementById('searchClear');
+  var azBar = document.getElementById('azBar');
+  var info = document.getElementById('resultInfo');
+  var emptyMsg = document.getElementById('emptyMsg');
+  var query = '';
+  var activeLetter = '';
+
+  var have = {};
+  items.forEach(function (it) { have[it.dataset.letter] = true; });
+  var letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  if (have['#']) letters.push('#');
+
+  var azButtons = {};
+  function makeAz(label, key) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'az-btn';
+    b.textContent = label;
+    if (key && !have[key]) b.disabled = true;
+    b.addEventListener('click', function () {
+      activeLetter = (key && activeLetter !== key) ? key : '';
+      query = ''; input.value = '';
+      apply();
+    });
+    azBar.appendChild(b);
+    azButtons[key] = b;
+  }
+  makeAz('Semua', '');
+  letters.forEach(function (L) { makeAz(L, L); });
+
+  function apply() {
+    var tokens = norm(query).split(/\s+/).filter(Boolean);
+    var count = 0;
+    items.forEach(function (it) {
+      var ok = true;
+      if (activeLetter) ok = it.dataset.letter === activeLetter;
+      else if (tokens.length) ok = tokens.every(function (t) { return it.dataset.search.indexOf(t) !== -1; });
+      it.hidden = !ok;
+      if (ok) count++;
+    });
+    var filtering = !!(activeLetter || tokens.length);
+    info.textContent = filtering ? (count + ' dari ' + items.length + ' game') : (items.length + ' game');
+    emptyMsg.hidden = count !== 0;
+    clearBtn.hidden = !input.value;
+    Object.keys(azButtons).forEach(function (k) {
+      azButtons[k].classList.toggle('active', k === activeLetter);
+    });
+  }
+
+  input.addEventListener('input', function () {
+    query = input.value;
+    activeLetter = '';
+    apply();
+  });
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
+  clearBtn.addEventListener('click', function () {
+    query = ''; input.value = ''; activeLetter = '';
+    apply();
+    input.focus();
+  });
+  apply();
+
+  // ── Bar kemajuan scroll Pac-Man (di nav) ──
+  var pb = document.getElementById('navProgress');
+  var pbPac = document.getElementById('pbPac');
+  var pbPellet = document.getElementById('pbPellet');
+  if (pb && pbPac) {
+    var lastNow = -1;
+    var ticking = false;
+    var updateProgress = function () {
+      ticking = false;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var y = window.pageYOffset || doc.scrollTop || 0;
+      var p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      pb.style.setProperty('--p', p.toFixed(4));
+      if (pbPellet) pbPellet.classList.toggle('eaten', p > 0.97);
+      var now = Math.round(p * 100);
+      if (now !== lastNow) { pb.setAttribute('aria-valuenow', now); lastNow = now; }
+    };
+    var onScroll = function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(updateProgress); }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    if ('ResizeObserver' in window) new ResizeObserver(onScroll).observe(document.body);
+    updateProgress();
+  }
 
   // ── Partikel emas melayang di latar ──
   var box = document.getElementById('decoParticles');
